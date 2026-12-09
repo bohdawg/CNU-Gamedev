@@ -228,8 +228,7 @@ public class ArcaneDeckManager : MonoBehaviour
 
         if (card.cardType == CardType.Troop)
         {
-            // Troop placement allowed only on player's side (y <= 0.2f) and within arena bounds (matching Canvas)
-            if (worldPosition.y > 0.2f || Mathf.Abs(worldPosition.x) > 5.4f || worldPosition.y < -7.8f)
+            if (!CanDeployTroopAt(card, worldPosition))
             {
                 return false;
             }
@@ -255,6 +254,58 @@ public class ArcaneDeckManager : MonoBehaviour
         UpdateSelectionVisuals();
         UpdateUI();
         return true;
+    }
+
+    private bool CanDeployTroopAt(CardInfo card, Vector3 worldPosition)
+    {
+        if (Mathf.Abs(worldPosition.x) > 5.4f || worldPosition.y < -7.8f)
+            return false;
+
+        bool isLeftLane = worldPosition.x < 0f;
+        bool laneCaptured = IsEnemyLaneTowerDestroyed(isLeftLane);
+        float maxDeployY = laneCaptured ? 4.3f : 0.2f;
+
+        if (worldPosition.y > maxDeployY)
+            return false;
+
+        // Ground units crossing into the upper river zone must be placed on a bridge
+        if (card.unitCategory != TargetCategory.Air && worldPosition.y > 0.2f)
+        {
+            GameObject riverObject = GameObject.Find("River_Water");
+            float riverY = riverObject != null ? riverObject.transform.position.y : 0f;
+            float riverTopY = riverY + 1.35f;
+
+            if (worldPosition.y < riverTopY)
+            {
+                GameObject leftBridge = GameObject.Find("Bridge_Left");
+                GameObject rightBridge = GameObject.Find("Bridge_Right");
+                float leftBridgeX = leftBridge != null ? leftBridge.transform.position.x : -2.7f;
+                float rightBridgeX = rightBridge != null ? rightBridge.transform.position.x : 2.7f;
+
+                bool onLeftBridge = Mathf.Abs(worldPosition.x - leftBridgeX) <= 0.95f;
+                bool onRightBridge = Mathf.Abs(worldPosition.x - rightBridgeX) <= 0.95f;
+                if (!onLeftBridge && !onRightBridge)
+                    return false;
+            }
+        }
+
+        return true;
+    }
+
+    private bool IsEnemyLaneTowerDestroyed(bool isLeftLane)
+    {
+        foreach (ArcaneTower tower in FindObjectsByType<ArcaneTower>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (tower.isPlayer || tower.isCore) continue;
+
+            bool towerOnLeft = tower.transform.position.x < 0f;
+            if (towerOnLeft == isLeftLane)
+            {
+                return !tower.IsAlive || !tower.gameObject.activeInHierarchy;
+            }
+        }
+
+        return false;
     }
 
     public ArcaneUnit SpawnTroop(CardInfo card, Vector3 position, bool isPlayer)
