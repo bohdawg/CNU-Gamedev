@@ -85,8 +85,8 @@ public class ArcaneGameManager : MonoBehaviour
                 if (child == null && i < dropsContainer.childCount) child = dropsContainer.GetChild(i);
                 if (child != null)
                 {
-                    Image img = child.GetComponent<Image>();
-                    if (img != null) dropList.Add(img);
+                    Image dropImage = child.GetComponent<Image>();
+                    if (dropImage != null) dropList.Add(dropImage);
                 }
             }
             if (dropList.Count == 10)
@@ -132,8 +132,8 @@ public class ArcaneGameManager : MonoBehaviour
 
         if (energyText != null)
         {
-            string boost = TimeLeft <= 60f ? " (x2)" : "";
-            energyText.text = $"{Mathf.FloorToInt(Energy)}/{maxEnergy}{boost}";
+            string boostSuffix = TimeLeft <= 60f ? " (x2)" : "";
+            energyText.text = $"{Mathf.FloorToInt(Energy)}/{maxEnergy}{boostSuffix}";
         }
 
         if (energyDrops != null && energyDrops.Length == 10)
@@ -149,8 +149,8 @@ public class ArcaneGameManager : MonoBehaviour
                 }
                 else if (i == currentEnergyInt && currentEnergyInt < 10)
                 {
-                    float frac = Energy - currentEnergyInt;
-                    energyDrops[i].color = new Color(1f, 1f, 1f, Mathf.Lerp(0.25f, 0.85f, frac));
+                    float fraction = Energy - currentEnergyInt;
+                    energyDrops[i].color = new Color(1f, 1f, 1f, Mathf.Lerp(0.25f, 0.85f, fraction));
                 }
                 else
                 {
@@ -174,16 +174,32 @@ public class ArcaneGameManager : MonoBehaviour
             return;
 
         List<CardInfo> deck = ArcaneDeckManager.Instance.initialDeck;
-        // Filter cards that AI can afford
-        List<CardInfo> affordable = new List<CardInfo>();
-        foreach (CardInfo c in deck)
+        // Filter cards that AI can afford and actually use meaningfully
+        List<CardInfo> playableCards = new List<CardInfo>();
+        Vector3 healTargetPos = Vector3.zero;
+        bool hasHealTarget = false;
+        bool checkedHealTarget = false;
+
+        foreach (CardInfo card in deck)
         {
-            if (aiEnergy >= c.cost) affordable.Add(c);
+            if (aiEnergy < card.cost) continue;
+
+            if (card.cardType == CardType.Spell && card.spellType == SpellType.Heal)
+            {
+                if (!checkedHealTarget)
+                {
+                    hasHealTarget = TryFindBestHealTarget(card.spellRadius, out healTargetPos);
+                    checkedHealTarget = true;
+                }
+                if (!hasHealTarget) continue;
+            }
+
+            playableCards.Add(card);
         }
 
-        if (affordable.Count > 0)
+        if (playableCards.Count > 0)
         {
-            CardInfo chosen = affordable[Random.Range(0, affordable.Count)];
+            CardInfo chosen = playableCards[Random.Range(0, playableCards.Count)];
             aiEnergy -= chosen.cost;
 
             float laneX = Random.value < 0.5f ? -2.7f : 2.7f;
@@ -203,8 +219,8 @@ public class ArcaneGameManager : MonoBehaviour
                 }
                 else
                 {
-                    // Heal targeted at enemy side
-                    ArcaneSpell.CastHeal(spawnPos, chosen.spellRadius, chosen.spellPower, false);
+                    // Heal targeted at injured AI units
+                    ArcaneSpell.CastHeal(healTargetPos, chosen.spellRadius, chosen.spellPower, false);
                 }
             }
 
@@ -214,6 +230,50 @@ public class ArcaneGameManager : MonoBehaviour
         {
             aiActionTimer = 1.0f;
         }
+    }
+
+    private bool TryFindBestHealTarget(float radius, out Vector3 targetPosition)
+    {
+        targetPosition = Vector3.zero;
+        List<ArcaneUnit> injuredUnits = new List<ArcaneUnit>();
+
+        foreach (ArcaneUnit unit in FindObjectsByType<ArcaneUnit>())
+        {
+            if (!unit.isPlayer && unit.IsAlive && unit.currentHp < unit.maxHp)
+            {
+                injuredUnits.Add(unit);
+            }
+        }
+
+        if (injuredUnits.Count == 0) return false;
+
+        int bestCoveredCount = -1;
+        float bestMissingHp = -1f;
+
+        foreach (ArcaneUnit candidate in injuredUnits)
+        {
+            int coveredCount = 0;
+            float coveredMissingHp = 0f;
+
+            foreach (ArcaneUnit other in injuredUnits)
+            {
+                if (Vector2.Distance(candidate.transform.position, other.transform.position) <= radius)
+                {
+                    coveredCount++;
+                    coveredMissingHp += other.maxHp - other.currentHp;
+                }
+            }
+
+            if (coveredCount > bestCoveredCount ||
+                (coveredCount == bestCoveredCount && coveredMissingHp > bestMissingHp))
+            {
+                bestCoveredCount = coveredCount;
+                bestMissingHp = coveredMissingHp;
+                targetPosition = candidate.transform.position;
+            }
+        }
+
+        return true;
     }
 
     public void OnTowerDestroyed(ArcaneTower tower)
@@ -242,7 +302,7 @@ public class ArcaneGameManager : MonoBehaviour
                 if (tower.IsAlive)
                 {
                     playerTowersAlive++;
-                    playerTotalHp += tower.hp;
+                    playerTotalHp += tower.currentHp;
                 }
             }
             else
@@ -250,7 +310,7 @@ public class ArcaneGameManager : MonoBehaviour
                 if (tower.IsAlive)
                 {
                     enemyTowersAlive++;
-                    enemyTotalHp += tower.hp;
+                    enemyTotalHp += tower.currentHp;
                 }
             }
         }

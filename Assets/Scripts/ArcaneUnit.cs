@@ -1,18 +1,20 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class ArcaneUnit : MonoBehaviour, IDamageable
 {
     [Header("Faction & Identity")]
     public bool isPlayer;
     public string unitId = "warrior";
-    public string unitName = "Knight";
+    public string unitName = "Warrior";
     public TargetCategory category = TargetCategory.Ground;
     public TargetCategory attackableTargets = TargetCategory.Ground | TargetCategory.Building;
 
     [Header("Stats")]
     public float maxHp = 120f;
-    public float hp = 120f;
+    [FormerlySerializedAs("hp")]
+    public float currentHp = 120f;
     public float moveSpeed = 0.85f;
     public float attackRange = 0.85f;
     public float detectionRange = 3.5f;
@@ -24,8 +26,10 @@ public class ArcaneUnit : MonoBehaviour, IDamageable
     public float projectileSpeed = 7f;
 
     [Header("Visual & Layout Offsets")]
-    public float barOffsetY = 0.70f;
-    public float barWidth = 0.44f;
+    [FormerlySerializedAs("barOffsetY")]
+    public float healthBarOffsetY = 0.70f;
+    [FormerlySerializedAs("barWidth")]
+    public float healthBarWidth = 0.44f;
 
     [Header("Animation")]
     public Sprite[] walkFrames;
@@ -37,29 +41,29 @@ public class ArcaneUnit : MonoBehaviour, IDamageable
     private IDamageable currentTarget;
     private ArcaneHealthBar healthBar;
     private SpriteRenderer spriteRenderer;
-    private float animTimer;
+    private float animationTimer;
     private int currentFrameIndex;
     private bool isAttacking = false;
     private bool isDying = false;
 
     public bool IsPlayer => isPlayer;
     public TargetCategory Category => category;
-    public bool IsAlive => hp > 0f && !isDying;
-    public float CurrentHp => hp;
+    public bool IsAlive => currentHp > 0f && !isDying;
+    public float CurrentHp => currentHp;
     public float MaxHp => maxHp;
     public Transform Transform => transform;
 
     private void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
-        hp = maxHp;
+        currentHp = maxHp;
     }
 
     private void Start()
     {
         Color barColor = isPlayer ? new Color(0.25f, 0.88f, 0.45f) : new Color(1f, 0.35f, 0.35f);
-        healthBar = ArcaneHealthBar.Create(transform, barOffsetY, barWidth, 0.032f, barColor);
-        healthBar.SetHealth(hp, maxHp);
+        healthBar = ArcaneHealthBar.Create(transform, healthBarOffsetY, healthBarWidth, 0.032f, barColor);
+        healthBar.SetHealth(currentHp, maxHp);
     }
 
     private static Transform cachedRiver;
@@ -74,24 +78,24 @@ public class ArcaneUnit : MonoBehaviour, IDamageable
     {
         if (navCached && cachedRiver != null && cachedBridgeLeft != null && cachedBridgeRight != null) return;
 
-        GameObject r = GameObject.Find("River_Water");
-        if (r != null)
+        GameObject riverObject = GameObject.Find("River_Water");
+        if (riverObject != null)
         {
-            cachedRiver = r.transform;
+            cachedRiver = riverObject.transform;
             cachedRiverY = cachedRiver.position.y;
         }
 
-        GameObject bl = GameObject.Find("Bridge_Left");
-        if (bl != null)
+        GameObject leftBridgeObject = GameObject.Find("Bridge_Left");
+        if (leftBridgeObject != null)
         {
-            cachedBridgeLeft = bl.transform;
+            cachedBridgeLeft = leftBridgeObject.transform;
             cachedLeftBridgeX = cachedBridgeLeft.position.x;
         }
 
-        GameObject br = GameObject.Find("Bridge_Right");
-        if (br != null)
+        GameObject rightBridgeObject = GameObject.Find("Bridge_Right");
+        if (rightBridgeObject != null)
         {
-            cachedBridgeRight = br.transform;
+            cachedBridgeRight = rightBridgeObject.transform;
             cachedRightBridgeX = cachedBridgeRight.position.x;
         }
 
@@ -241,10 +245,10 @@ public class ArcaneUnit : MonoBehaviour, IDamageable
         if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
         if (spriteRenderer == null) return;
 
-        animTimer += Time.deltaTime;
-        if (animTimer >= frameDuration)
+        animationTimer += Time.deltaTime;
+        if (animationTimer >= frameDuration)
         {
-            animTimer = 0f;
+            animationTimer = 0f;
             currentFrameIndex = (currentFrameIndex + 1) % walkFrames.Length;
             spriteRenderer.sprite = walkFrames[currentFrameIndex];
         }
@@ -260,7 +264,7 @@ public class ArcaneUnit : MonoBehaviour, IDamageable
                 currentFrameIndex = 0;
                 spriteRenderer.sprite = walkFrames[0];
             }
-            animTimer = 0f;
+            animationTimer = 0f;
         }
     }
 
@@ -429,10 +433,10 @@ public class ArcaneUnit : MonoBehaviour, IDamageable
     {
         if (isDying || !IsAlive) return;
 
-        hp = Mathf.Max(0f, hp - amount);
-        if (healthBar != null) healthBar.SetHealth(hp, maxHp);
+        currentHp = Mathf.Max(0f, currentHp - amount);
+        if (healthBar != null) healthBar.SetHealth(currentHp, maxHp);
 
-        if (hp <= 0f)
+        if (currentHp <= 0f)
         {
             Die();
         }
@@ -442,9 +446,9 @@ public class ArcaneUnit : MonoBehaviour, IDamageable
     {
         if (isDying) return;
         isDying = true;
-        hp = 0f;
+        currentHp = 0f;
 
-        ArcaneAudio.PlayDie();
+        ArcaneAudio.PlayUnitDeath();
 
         StopAllCoroutines();
 
@@ -453,14 +457,14 @@ public class ArcaneUnit : MonoBehaviour, IDamageable
             healthBar.gameObject.SetActive(false);
         }
 
-        Transform sh = transform.Find("Shadow");
-        if (sh != null)
+        Transform shadowTransform = transform.Find("Shadow");
+        if (shadowTransform != null)
         {
-            sh.gameObject.SetActive(false);
+            shadowTransform.gameObject.SetActive(false);
         }
 
-        Collider2D col = GetComponent<Collider2D>();
-        if (col != null) col.enabled = false;
+        Collider2D unitCollider = GetComponent<Collider2D>();
+        if (unitCollider != null) unitCollider.enabled = false;
 
         StartCoroutine(DeathRoutine());
     }
@@ -506,7 +510,7 @@ public class ArcaneUnit : MonoBehaviour, IDamageable
     {
         if (!IsAlive) return;
 
-        hp = Mathf.Min(maxHp, hp + amount);
-        if (healthBar != null) healthBar.SetHealth(hp, maxHp);
+        currentHp = Mathf.Min(maxHp, currentHp + amount);
+        if (healthBar != null) healthBar.SetHealth(currentHp, maxHp);
     }
 }

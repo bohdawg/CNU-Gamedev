@@ -99,8 +99,8 @@ public class ArcaneAudio : MonoBehaviour
         AudioListener listener = FindAnyObjectByType<AudioListener>();
         if (listener == null)
         {
-            Camera cam = Camera.main;
-            if (cam != null) cam.gameObject.AddComponent<AudioListener>();
+            Camera mainCamera = Camera.main;
+            if (mainCamera != null) mainCamera.gameObject.AddComponent<AudioListener>();
             else gameObject.AddComponent<AudioListener>();
         }
     }
@@ -165,8 +165,8 @@ public class ArcaneAudio : MonoBehaviour
             }
             else
             {
-                GameObject go = new GameObject("ArcaneAudio");
-                Instance = go.AddComponent<ArcaneAudio>();
+                GameObject audioObject = new GameObject("ArcaneAudio");
+                Instance = audioObject.AddComponent<ArcaneAudio>();
             }
         }
         Instance.EnsureAudioListener();
@@ -215,14 +215,14 @@ public class ArcaneAudio : MonoBehaviour
 
     public static void PlayCardClick() => EnsureInstance()?.Play("card_select", 0.75f);
     public static void PlayNoEnergy() => EnsureInstance()?.Play("card_no_energy", 0.75f);
-    public static void PlayDie() => EnsureInstance()?.Play("attack_warrior", 0.40f);
+    public static void PlayUnitDeath() => EnsureInstance()?.Play("attack_warrior", 0.40f);
     public static void PlayTowerHit() => EnsureInstance()?.Play("tower_hit", 0.60f);
     public static void PlayTowerDestroy() => EnsureInstance()?.Play("tower_destroy", 0.85f);
 
     public static void PlayTowerShot(bool isCore)
     {
-        string sName = isCore ? "tower_shot_main" : "tower_shot_side";
-        EnsureInstance()?.Play(sName, 0.70f);
+        string soundName = isCore ? "tower_shot_main" : "tower_shot_side";
+        EnsureInstance()?.Play(soundName, 0.70f);
     }
 
     public static void PlaySpawn(string unitId = null)

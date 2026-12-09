@@ -9,33 +9,33 @@ public static class ArcaneVisuals
     public static Sprite LoadSpriteSafe(string path)
     {
 #if UNITY_EDITOR
-        Texture2D tex = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-        if (tex != null)
+        Texture2D texture = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        if (texture != null)
         {
-            return Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
+            return Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f);
         }
 
-        Sprite sp = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(path);
-        if (sp != null) return sp;
+        Sprite loadedSprite = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        if (loadedSprite != null) return loadedSprite;
 
         Object[] assets = UnityEditor.AssetDatabase.LoadAllAssetsAtPath(path);
         if (assets != null && assets.Length > 0)
         {
-            Sprite best = null;
+            Sprite bestSprite = null;
             float maxArea = -1f;
-            foreach (var obj in assets)
+            foreach (var asset in assets)
             {
-                if (obj is Sprite s)
+                if (asset is Sprite candidateSprite)
                 {
-                    float area = s.rect.width * s.rect.height;
+                    float area = candidateSprite.rect.width * candidateSprite.rect.height;
                     if (area > maxArea)
                     {
                         maxArea = area;
-                        best = s;
+                        bestSprite = candidateSprite;
                     }
                 }
             }
-            if (best != null) return best;
+            if (bestSprite != null) return bestSprite;
         }
 #endif
         return null;
@@ -73,24 +73,24 @@ public static class ArcaneVisuals
         string path1 = $"Assets/Sprites/cards/{folder}/{actionPrefix}_{side}_1.png";
         string path2 = $"Assets/Sprites/cards/{folder}/{actionPrefix}_{side}_2.png";
 
-        Sprite f1 = LoadSpriteSafe(path1);
-        Sprite f2 = LoadSpriteSafe(path2);
+        Sprite frame1 = LoadSpriteSafe(path1);
+        Sprite frame2 = LoadSpriteSafe(path2);
 
-        if (f1 != null && f2 != null)
+        if (frame1 != null && frame2 != null)
         {
-            Sprite[] frames = new Sprite[] { f1, f2 };
+            Sprite[] frames = new Sprite[] { frame1, frame2 };
             frameCache[cacheKey] = frames;
             return frames;
         }
-        else if (f1 != null)
+        else if (frame1 != null)
         {
-            Sprite[] frames = new Sprite[] { f1, f1 };
+            Sprite[] frames = new Sprite[] { frame1, frame1 };
             frameCache[cacheKey] = frames;
             return frames;
         }
-        else if (f2 != null)
+        else if (frame2 != null)
         {
-            Sprite[] frames = new Sprite[] { f2, f2 };
+            Sprite[] frames = new Sprite[] { frame2, frame2 };
             frameCache[cacheKey] = frames;
             return frames;
         }
@@ -130,66 +130,66 @@ public static class ArcaneVisuals
         unit.deathFrames = die;
         unit.frameDuration = 0.28f;
 
-        SpriteRenderer sr = unit.GetComponent<SpriteRenderer>();
-        if (sr != null)
+        SpriteRenderer unitRenderer = unit.GetComponent<SpriteRenderer>();
+        if (unitRenderer != null)
         {
             if (walk != null && walk.Length > 0 && walk[0] != null)
-                sr.sprite = walk[0];
+                unitRenderer.sprite = walk[0];
             else
-                sr.sprite = GetUnitSprite(unitId, isPlayer);
+                unitRenderer.sprite = GetUnitSprite(unitId, isPlayer);
 
-            sr.color = Color.white;
-            sr.sortingOrder = unit.category == TargetCategory.Air ? 6 : 3;
+            unitRenderer.color = Color.white;
+            unitRenderer.sortingOrder = unit.category == TargetCategory.Air ? 6 : 3;
         }
 
         // Soft ground shadow
         Transform existingShadow = unit.transform.Find("Shadow");
         if (existingShadow == null)
         {
-            GameObject shadowObj = new GameObject("Shadow");
-            shadowObj.transform.SetParent(unit.transform, false);
+            GameObject shadowObject = new GameObject("Shadow");
+            shadowObject.transform.SetParent(unit.transform, false);
             float shadowY = unit.category == TargetCategory.Air ? -0.7f : -0.38f;
-            shadowObj.transform.localPosition = new Vector3(0, shadowY, 0);
+            shadowObject.transform.localPosition = new Vector3(0, shadowY, 0);
 
-            SpriteRenderer shadowSr = shadowObj.AddComponent<SpriteRenderer>();
-            shadowSr.sprite = GetShadowSprite();
-            shadowSr.sortingOrder = 1;
-            shadowObj.transform.localScale = new Vector3(0.9f, 0.54f, 1f);
+            SpriteRenderer shadowRenderer = shadowObject.AddComponent<SpriteRenderer>();
+            shadowRenderer.sprite = GetShadowSprite();
+            shadowRenderer.sortingOrder = 1;
+            shadowObject.transform.localScale = new Vector3(0.9f, 0.54f, 1f);
         }
     }
 
-    private static Sprite GetFallbackSprite(Color c)
+    private static Sprite GetFallbackSprite(Color color)
     {
-        Texture2D tex = Texture2D.whiteTexture;
-        return Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
+        Texture2D whiteTexture = Texture2D.whiteTexture;
+        return Sprite.Create(whiteTexture, new Rect(0, 0, whiteTexture.width, whiteTexture.height), new Vector2(0.5f, 0.5f), 100f);
     }
 
     private static Sprite GenerateShadowTexture(int width, int height)
     {
-        Texture2D tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
-        tex.filterMode = FilterMode.Bilinear;
-        float rx = width * 0.5f;
-        float ry = height * 0.5f;
+        Texture2D shadowTexture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+        shadowTexture.filterMode = FilterMode.Bilinear;
+        float radiusX = width * 0.5f;
+        float radiusY = height * 0.5f;
 
         for (int y = 0; y < height; y++)
         {
             for (int x = 0; x < width; x++)
             {
-                float dx = (x - rx) / rx;
-                float dy = (y - ry) / ry;
-                float d = dx * dx + dy * dy;
-                if (d <= 1f)
+                float normalizedX = (x - radiusX) / radiusX;
+                float normalizedY = (y - radiusY) / radiusY;
+                float distSquared = normalizedX * normalizedX + normalizedY * normalizedY;
+                if (distSquared <= 1f)
                 {
-                    float alpha = Mathf.SmoothStep(0.45f, 0f, Mathf.Sqrt(d));
-                    tex.SetPixel(x, y, new Color(0f, 0f, 0f, alpha));
+                    float alpha = Mathf.SmoothStep(0.45f, 0f, Mathf.Sqrt(distSquared));
+                    shadowTexture.SetPixel(x, y, new Color(0f, 0f, 0f, alpha));
                 }
                 else
                 {
-                    tex.SetPixel(x, y, Color.clear);
+                    shadowTexture.SetPixel(x, y, Color.clear);
                 }
             }
         }
-        tex.Apply();
-        return Sprite.Create(tex, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f), 64f);
+        shadowTexture.Apply();
+        return Sprite.Create(shadowTexture, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f), 64f);
     }
 }

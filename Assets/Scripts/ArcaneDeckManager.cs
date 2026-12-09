@@ -89,14 +89,14 @@ public class ArcaneDeckManager : MonoBehaviour
 
                 if (selectedIndicator == null)
                 {
-                    Transform sel = deckPanel.transform.Find("SelectionIndicator");
-                    if (sel != null) selectedIndicator = sel.gameObject;
+                    Transform selectionTransform = deckPanel.transform.Find("SelectionIndicator");
+                    if (selectionTransform != null) selectedIndicator = selectionTransform.gameObject;
                 }
 
                 if (nextCardBackground == null)
                 {
-                    Transform nc = deckPanel.transform.Find("NextCardSlot");
-                    if (nc != null) nextCardBackground = nc.GetComponent<Image>();
+                    Transform nextCardTransform = deckPanel.transform.Find("NextCardSlot");
+                    if (nextCardTransform != null) nextCardBackground = nextCardTransform.GetComponent<Image>();
                 }
             }
         }
@@ -177,8 +177,8 @@ public class ArcaneDeckManager : MonoBehaviour
         {
             leftClick = Mouse.current.leftButton.wasPressedThisFrame;
             rightClick = Mouse.current.rightButton.wasPressedThisFrame;
-            Vector2 mPos = Mouse.current.position.ReadValue();
-            pointerScreenPos = new Vector3(mPos.x, mPos.y, 0f);
+            Vector2 mousePos = Mouse.current.position.ReadValue();
+            pointerScreenPos = new Vector3(mousePos.x, mousePos.y, 0f);
         }
 #endif
 
@@ -266,7 +266,7 @@ public class ArcaneDeckManager : MonoBehaviour
         unit.unitId = card.id;
         unit.unitName = card.cardName;
         unit.maxHp = card.maxHp;
-        unit.hp = card.maxHp;
+        unit.currentHp = card.maxHp;
         unit.damage = card.damage;
         unit.moveSpeed = card.moveSpeed;
         unit.attackRange = card.attackRange;
@@ -275,10 +275,10 @@ public class ArcaneDeckManager : MonoBehaviour
         unit.attackableTargets = card.targetCategories;
         unit.isRanged = card.isRanged;
         unit.projectileSpeed = card.projectileSpeed;
-        unit.barOffsetY = card.healthBarOffsetY > 0f ? card.healthBarOffsetY : 0.70f;
-        unit.barWidth = card.healthBarWidth > 0f ? card.healthBarWidth : 0.44f;
-        float s = card.modelScale > 0f ? card.modelScale : 1f;
-        unit.transform.localScale = new Vector3(s, s, 1f);
+        unit.healthBarOffsetY = card.healthBarOffsetY > 0f ? card.healthBarOffsetY : 0.70f;
+        unit.healthBarWidth = card.healthBarWidth > 0f ? card.healthBarWidth : 0.44f;
+        float unitScale = card.modelScale > 0f ? card.modelScale : 1f;
+        unit.transform.localScale = new Vector3(unitScale, unitScale, 1f);
 
         // Visual setup using animated frames and ground shadow
         ArcaneVisuals.ApplyUnitVisuals(unit, card.id, isPlayer);

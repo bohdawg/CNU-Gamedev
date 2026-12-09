@@ -220,10 +220,10 @@ public static class ArcaneTowersBuilder
                 groundSr.sortingOrder = -10;
 
                 // Roads (road.png, 174x855 at 100 PPU = 1.74 x 8.55 units)
-                MakeRoad("Road_Bottom_Left", new Vector2(-2.7f, -5.2f), new Vector3(1f, 1f, 1f), roadSprite, -8, arenaRoot.transform);
-                MakeRoad("Road_Bottom_Right", new Vector2(2.7f, -5.2f), new Vector3(1f, 1f, 1f), roadSprite, -8, arenaRoot.transform);
-                MakeRoad("Road_Top_Left", new Vector2(-2.7f, 5.2f), new Vector3(1f, -1f, 1f), roadSprite, -8, arenaRoot.transform);
-                MakeRoad("Road_Top_Right", new Vector2(2.7f, 5.2f), new Vector3(1f, -1f, 1f), roadSprite, -8, arenaRoot.transform);
+                CreateRoad("Road_Bottom_Left", new Vector2(-2.7f, -5.2f), new Vector3(1f, 1f, 1f), roadSprite, -8, arenaRoot.transform);
+                CreateRoad("Road_Bottom_Right", new Vector2(2.7f, -5.2f), new Vector3(1f, 1f, 1f), roadSprite, -8, arenaRoot.transform);
+                CreateRoad("Road_Top_Left", new Vector2(-2.7f, 5.2f), new Vector3(1f, -1f, 1f), roadSprite, -8, arenaRoot.transform);
+                CreateRoad("Road_Top_Right", new Vector2(2.7f, 5.2f), new Vector3(1f, -1f, 1f), roadSprite, -8, arenaRoot.transform);
 
                 // River (river.png, 1080x288 at 100 PPU = 10.8 x 2.88 units)
                 GameObject river = new GameObject("River_Water");
@@ -236,8 +236,8 @@ public static class ArcaneTowersBuilder
                 riverSr.sortingOrder = -6;
 
                 // Bridges (bridge.png, 200x371 at 100 PPU = 2.0 x 3.71 units)
-                MakeBridgeSprite("Bridge_Left", new Vector2(-2.7f, 0f), bridgeSprite, -4, arenaRoot.transform);
-                MakeBridgeSprite("Bridge_Right", new Vector2(2.7f, 0f), bridgeSprite, -4, arenaRoot.transform);
+                CreateBridge("Bridge_Left", new Vector2(-2.7f, 0f), bridgeSprite, -4, arenaRoot.transform);
+                CreateBridge("Bridge_Right", new Vector2(2.7f, 0f), bridgeSprite, -4, arenaRoot.transform);
 
                 PrefabUtility.SaveAsPrefabAssetAndConnect(arenaRoot, "Assets/Prefabs/[ARENA].prefab", InteractionMode.AutomatedAction);
             }
@@ -272,14 +272,14 @@ public static class ArcaneTowersBuilder
                 towersRoot = new GameObject("[TOWERS]");
 
                 // Player Towers (Bottom)
-                MakeSpriteTower("Player Left Tower", new Vector2(-2.7f, -3.8f), towerSprite, true, false, towersRoot.transform);
-                MakeSpriteTower("Player Right Tower", new Vector2(2.7f, -3.8f), towerSprite, true, false, towersRoot.transform);
-                MakeSpriteTower("Player Fortress", new Vector2(0f, -5.8f), lockSprite, true, true, towersRoot.transform);
+                CreateTower("Player Left Tower", new Vector2(-2.7f, -3.8f), towerSprite, true, false, towersRoot.transform);
+                CreateTower("Player Right Tower", new Vector2(2.7f, -3.8f), towerSprite, true, false, towersRoot.transform);
+                CreateTower("Player Fortress", new Vector2(0f, -5.8f), lockSprite, true, true, towersRoot.transform);
 
                 // Enemy Towers (Top)
-                MakeSpriteTower("Enemy Left Tower", new Vector2(-2.7f, 3.8f), enemyTowerSprite, false, false, towersRoot.transform);
-                MakeSpriteTower("Enemy Right Tower", new Vector2(2.7f, 3.8f), enemyTowerSprite, false, false, towersRoot.transform);
-                MakeSpriteTower("Enemy Fortress", new Vector2(0f, 5.8f), enemyLockSprite, false, true, towersRoot.transform);
+                CreateTower("Enemy Left Tower", new Vector2(-2.7f, 3.8f), enemyTowerSprite, false, false, towersRoot.transform);
+                CreateTower("Enemy Right Tower", new Vector2(2.7f, 3.8f), enemyTowerSprite, false, false, towersRoot.transform);
+                CreateTower("Enemy Fortress", new Vector2(0f, 5.8f), enemyLockSprite, false, true, towersRoot.transform);
 
                 PrefabUtility.SaveAsPrefabAssetAndConnect(towersRoot, "Assets/Prefabs/[TOWERS].prefab", InteractionMode.AutomatedAction);
             }
@@ -555,7 +555,7 @@ public static class ArcaneTowersBuilder
                 Image tbBg = topBar.AddComponent<Image>();
                 tbBg.color = new Color(0.06f, 0.07f, 0.11f, 0.94f);
 
-                timerText = MakeText(topBar.transform, "TimerText", "04:00", new Vector2(0.5f, 0.68f), new Vector2(260, 52), 48, Color.yellow);
+                timerText = CreateText(topBar.transform, "TimerText", "04:00", new Vector2(0.5f, 0.68f), new Vector2(260, 52), 48, Color.yellow);
 
                 GameObject energyBarFrame = new GameObject("EnergyBarFrame");
                 energyBarFrame.transform.SetParent(topBar.transform, false);
@@ -566,13 +566,13 @@ public static class ArcaneTowersBuilder
                 Image ebBg = energyBarFrame.AddComponent<Image>();
                 ebBg.color = new Color(0.12f, 0.14f, 0.20f);
 
-                energyText = MakeText(energyBarFrame.transform, "EnergyText", "5/10", new Vector2(0f, 0.5f), new Vector2(85, 38), 24, Color.white);
+                energyText = CreateText(energyBarFrame.transform, "EnergyText", "5/10", new Vector2(0f, 0.5f), new Vector2(85, 38), 24, Color.white);
                 energyText.rectTransform.pivot = new Vector2(0f, 0.5f);
                 energyText.rectTransform.anchoredPosition = new Vector2(14f, 0f);
                 energyText.alignment = TextAnchor.MiddleCenter;
                 energyText.fontStyle = FontStyle.Bold;
 
-                topRestartBtn = MakeButton(topBar.transform, "RestartBtn", "↺ ЗАНОВО", new Vector2(0.88f, 0.5f), new Vector2(160, 52), 22);
+                topRestartBtn = CreateButton(topBar.transform, "RestartBtn", "↺ ЗАНОВО", new Vector2(0.88f, 0.5f), new Vector2(160, 52), 22);
 
                 // --- BOTTOM DECK PANEL (Inside Canvas using board.png) ---
                 GameObject deckPanel = new GameObject("DeckPanel");
@@ -617,7 +617,7 @@ public static class ArcaneTowersBuilder
                 selImg.color = new Color(1f, 0.92f, 0.25f, 0.65f);
                 selFrame.SetActive(false);
 
-                MakeText(deckPanel.transform, "NextLabel", "ДАЛІ:", new Vector2(0.5f, 0.5f), new Vector2(100, 30), 22, Color.white).rectTransform.anchoredPosition = new Vector2(-435, 275);
+                CreateText(deckPanel.transform, "NextLabel", "ДАЛІ:", new Vector2(0.5f, 0.5f), new Vector2(100, 30), 22, Color.white).rectTransform.anchoredPosition = new Vector2(-435, 275);
                 GameObject nextSlot = new GameObject("NextCardSlot");
                 nextSlot.transform.SetParent(deckPanel.transform, false);
                 RectTransform ncRt = nextSlot.AddComponent<RectTransform>();
@@ -639,9 +639,9 @@ public static class ArcaneTowersBuilder
                 Image goBg = goPanel.AddComponent<Image>();
                 goBg.color = new Color(0.04f, 0.05f, 0.08f, 0.96f);
 
-                statusTitle = MakeText(goPanel.transform, "StatusTitle", "ПЕРЕМОГА!", new Vector2(0.5f, 0.62f), new Vector2(900, 120), 72, Color.yellow);
-                detailsText = MakeText(goPanel.transform, "DetailsText", "Всі умови виконані.", new Vector2(0.5f, 0.50f), new Vector2(900, 80), 30, Color.white);
-                goRestartBtn = MakeButton(goPanel.transform, "RestartMatchBtn", "ГРАТИ ЗНОВУ", new Vector2(0.5f, 0.38f), new Vector2(340, 75), 30);
+                statusTitle = CreateText(goPanel.transform, "StatusTitle", "ПЕРЕМОГА!", new Vector2(0.5f, 0.62f), new Vector2(900, 120), 72, Color.yellow);
+                detailsText = CreateText(goPanel.transform, "DetailsText", "Всі умови виконані.", new Vector2(0.5f, 0.50f), new Vector2(900, 80), 30, Color.white);
+                goRestartBtn = CreateButton(goPanel.transform, "RestartMatchBtn", "ГРАТИ ЗНОВУ", new Vector2(0.5f, 0.38f), new Vector2(340, 75), 30);
                 goPanel.SetActive(false);
 
                 // Зберігаємо свіжостворений UI Canvas як префаб
@@ -797,69 +797,69 @@ public static class ArcaneTowersBuilder
         }
     }
 
-    private static GameObject MakeRoad(string name, Vector2 pos, Vector3 scale, Sprite sprite, int order, Transform parent = null)
+    private static GameObject CreateRoad(string name, Vector2 position, Vector3 scale, Sprite sprite, int sortingOrder, Transform parent = null)
     {
-        GameObject go = new GameObject(name);
-        if (parent != null) go.transform.SetParent(parent, false);
-        go.transform.position = pos;
-        go.transform.localScale = scale;
-        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = sprite;
-        sr.color = Color.white;
-        sr.sortingOrder = order;
-        return go;
+        GameObject roadObject = new GameObject(name);
+        if (parent != null) roadObject.transform.SetParent(parent, false);
+        roadObject.transform.position = position;
+        roadObject.transform.localScale = scale;
+        SpriteRenderer spriteRenderer = roadObject.AddComponent<SpriteRenderer>();
+        spriteRenderer.sprite = sprite;
+        spriteRenderer.color = Color.white;
+        spriteRenderer.sortingOrder = sortingOrder;
+        return roadObject;
     }
 
-    private static GameObject MakeBridgeSprite(string name, Vector2 pos, Sprite sprite, int order, Transform parent = null)
+    private static GameObject CreateBridge(string name, Vector2 position, Sprite sprite, int sortingOrder, Transform parent = null)
     {
-        GameObject go = new GameObject(name);
-        if (parent != null) go.transform.SetParent(parent, false);
-        go.transform.position = pos;
-        go.transform.localScale = Vector3.one;
-        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = sprite;
-        sr.color = Color.white;
-        sr.sortingOrder = order;
-        return go;
+        GameObject bridgeObject = new GameObject(name);
+        if (parent != null) bridgeObject.transform.SetParent(parent, false);
+        bridgeObject.transform.position = position;
+        bridgeObject.transform.localScale = Vector3.one;
+        SpriteRenderer spriteRenderer = bridgeObject.AddComponent<SpriteRenderer>();
+        spriteRenderer.sprite = sprite;
+        spriteRenderer.color = Color.white;
+        spriteRenderer.sortingOrder = sortingOrder;
+        return bridgeObject;
     }
 
-    private static ArcaneTower MakeSpriteTower(string name, Vector2 pos, Sprite sprite, bool player, bool core, Transform parent = null)
+    private static ArcaneTower CreateTower(string name, Vector2 position, Sprite sprite, bool isPlayer, bool isCore, Transform parent = null)
     {
-        GameObject go = new GameObject(name);
-        if (parent != null) go.transform.SetParent(parent, false);
-        go.transform.position = pos;
-        go.transform.localScale = Vector3.one;
+        GameObject towerObject = new GameObject(name);
+        if (parent != null) towerObject.transform.SetParent(parent, false);
+        towerObject.transform.position = position;
+        towerObject.transform.localScale = Vector3.one;
 
         // Shadow
-        GameObject shadowObj = new GameObject("Shadow");
-        shadowObj.transform.SetParent(go.transform, false);
-        float shadowY = core ? -1.2f : -0.95f;
-        shadowObj.transform.localPosition = new Vector3(0, shadowY, 0);
-        Vector3 shadowScale = core ? new Vector3(2.8f, 1.2f, 1f) : new Vector3(2.2f, 0.9f, 1f);
-        shadowObj.transform.localScale = shadowScale;
-        SpriteRenderer shadowSr = shadowObj.AddComponent<SpriteRenderer>();
-        shadowSr.sprite = ArcaneVisuals.GetShadowSprite();
-        shadowSr.sortingOrder = 0;
+        GameObject shadowObject = new GameObject("Shadow");
+        shadowObject.transform.SetParent(towerObject.transform, false);
+        float shadowY = isCore ? -1.2f : -0.95f;
+        shadowObject.transform.localPosition = new Vector3(0, shadowY, 0);
+        Vector3 shadowScale = isCore ? new Vector3(2.8f, 1.2f, 1f) : new Vector3(2.2f, 0.9f, 1f);
+        shadowObject.transform.localScale = shadowScale;
+        SpriteRenderer shadowRenderer = shadowObject.AddComponent<SpriteRenderer>();
+        shadowRenderer.sprite = ArcaneVisuals.GetShadowSprite();
+        shadowRenderer.sortingOrder = 0;
 
         // Tower Body
-        GameObject bodyObj = new GameObject("Body");
-        bodyObj.transform.SetParent(go.transform, false);
-        bodyObj.transform.localScale = Vector3.one;
-        SpriteRenderer sr = bodyObj.AddComponent<SpriteRenderer>();
-        sr.sprite = sprite;
-        sr.color = Color.white;
-        sr.sortingOrder = 2;
+        GameObject bodyObject = new GameObject("Body");
+        bodyObject.transform.SetParent(towerObject.transform, false);
+        bodyObject.transform.localScale = Vector3.one;
+        SpriteRenderer bodyRenderer = bodyObject.AddComponent<SpriteRenderer>();
+        bodyRenderer.sprite = sprite;
+        bodyRenderer.color = Color.white;
+        bodyRenderer.sortingOrder = 2;
 
-        ArcaneTower tower = go.AddComponent<ArcaneTower>();
-        tower.isPlayer = player;
-        tower.isCore = core;
-        tower.maxHp = core ? 2500f : 1600f;
-        tower.hp = tower.maxHp;
+        ArcaneTower tower = towerObject.AddComponent<ArcaneTower>();
+        tower.isPlayer = isPlayer;
+        tower.isCore = isCore;
+        tower.maxHp = isCore ? 2500f : 1600f;
+        tower.currentHp = tower.maxHp;
         tower.attackRange = 3.6f;
-        tower.damage = core ? 130f : 110f;
-        tower.towerRadius = core ? 1.45f : 1.05f;
-        tower.healthBarOffsetY = core ? 1.55f : 1.25f;
-        tower.healthBarWidth = core ? 0.75f : 0.52f;
+        tower.damage = isCore ? 130f : 110f;
+        tower.towerRadius = isCore ? 1.45f : 1.05f;
+        tower.healthBarOffsetY = isCore ? 1.55f : 1.25f;
+        tower.healthBarWidth = isCore ? 0.75f : 0.52f;
         return tower;
     }
 
@@ -895,11 +895,11 @@ public static class ArcaneTowersBuilder
         return font;
     }
 
-    private static Text MakeText(Transform parent, string name, string value, Vector2 anchor, Vector2 size, int fontSize, Color color)
+    private static Text CreateText(Transform parent, string name, string value, Vector2 anchor, Vector2 size, int fontSize, Color color)
     {
-        GameObject go = new GameObject(name);
-        go.transform.SetParent(parent, false);
-        Text text = go.AddComponent<Text>();
+        GameObject textObject = new GameObject(name);
+        textObject.transform.SetParent(parent, false);
+        Text text = textObject.AddComponent<Text>();
         text.font = GetFont();
         text.fontStyle = FontStyle.Bold;
         text.text = value;
@@ -909,34 +909,34 @@ public static class ArcaneTowersBuilder
         text.horizontalOverflow = HorizontalWrapMode.Overflow;
         text.verticalOverflow = VerticalWrapMode.Overflow;
 
-        Outline outline = go.AddComponent<Outline>();
+        Outline outline = textObject.AddComponent<Outline>();
         outline.effectColor = new Color(0.04f, 0.05f, 0.08f, 0.95f);
         outline.effectDistance = new Vector2(2f, -2f);
 
-        RectTransform rt = text.rectTransform;
-        rt.anchorMin = anchor;
-        rt.anchorMax = anchor;
-        rt.anchoredPosition = Vector2.zero;
-        rt.sizeDelta = size;
+        RectTransform rectTransform = text.rectTransform;
+        rectTransform.anchorMin = anchor;
+        rectTransform.anchorMax = anchor;
+        rectTransform.anchoredPosition = Vector2.zero;
+        rectTransform.sizeDelta = size;
         return text;
     }
 
-    private static Button MakeButton(Transform parent, string name, string label, Vector2 anchor, Vector2 size, int fontSize = 20)
+    private static Button CreateButton(Transform parent, string name, string label, Vector2 anchor, Vector2 size, int fontSize = 20)
     {
-        GameObject go = new GameObject(name);
-        go.transform.SetParent(parent, false);
-        Image image = go.AddComponent<Image>();
+        GameObject buttonObject = new GameObject(name);
+        buttonObject.transform.SetParent(parent, false);
+        Image image = buttonObject.AddComponent<Image>();
         image.color = new Color(0.20f, 0.25f, 0.35f);
-        Button button = go.AddComponent<Button>();
+        Button button = buttonObject.AddComponent<Button>();
         button.targetGraphic = image;
 
-        RectTransform rt = go.GetComponent<RectTransform>();
-        rt.anchorMin = anchor;
-        rt.anchorMax = anchor;
-        rt.anchoredPosition = Vector2.zero;
-        rt.sizeDelta = size;
+        RectTransform rectTransform = buttonObject.GetComponent<RectTransform>();
+        rectTransform.anchorMin = anchor;
+        rectTransform.anchorMax = anchor;
+        rectTransform.anchoredPosition = Vector2.zero;
+        rectTransform.sizeDelta = size;
 
-        MakeText(go.transform, "Label", label, new Vector2(0.5f, 0.5f), size, fontSize, Color.white);
+        CreateText(buttonObject.transform, "Label", label, new Vector2(0.5f, 0.5f), size, fontSize, Color.white);
         return button;
     }
 }

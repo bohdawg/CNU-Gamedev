@@ -10,42 +10,42 @@ public class ArcaneHealthBar : MonoBehaviour
 
     public static ArcaneHealthBar Create(Transform parent, float offsetY, float width, float height, Color fillColor)
     {
-        GameObject barObj = new GameObject("HealthBar");
-        barObj.transform.SetParent(parent, false);
-        barObj.transform.localPosition = new Vector3(0, offsetY, 0);
+        GameObject barObject = new GameObject("HealthBar");
+        barObject.transform.SetParent(parent, false);
+        barObject.transform.localPosition = new Vector3(0, offsetY, 0);
 
         // Outer Dark Border (Gives crisp, high-definition contrast)
-        GameObject borderObj = new GameObject("Border");
-        borderObj.transform.SetParent(barObj.transform, false);
-        borderObj.transform.localScale = new Vector3(width + 0.02f, height + 0.015f, 1f);
-        SpriteRenderer borderSr = borderObj.AddComponent<SpriteRenderer>();
-        borderSr.sprite = GetDefaultSprite();
-        borderSr.color = new Color(0.02f, 0.02f, 0.04f, 0.95f);
-        borderSr.sortingOrder = 21;
+        GameObject borderObject = new GameObject("Border");
+        borderObject.transform.SetParent(barObject.transform, false);
+        borderObject.transform.localScale = new Vector3(width + 0.02f, height + 0.015f, 1f);
+        SpriteRenderer borderRenderer = borderObject.AddComponent<SpriteRenderer>();
+        borderRenderer.sprite = GetDefaultSprite();
+        borderRenderer.color = new Color(0.02f, 0.02f, 0.04f, 0.95f);
+        borderRenderer.sortingOrder = 21;
 
         // Dark Background (Empty HP)
-        GameObject bgObj = new GameObject("BG");
-        bgObj.transform.SetParent(barObj.transform, false);
-        bgObj.transform.localScale = new Vector3(width, height, 1f);
-        SpriteRenderer bgSr = bgObj.AddComponent<SpriteRenderer>();
-        bgSr.sprite = GetDefaultSprite();
-        bgSr.color = new Color(0.12f, 0.12f, 0.15f, 0.9f);
-        bgSr.sortingOrder = 22;
+        GameObject backgroundObject = new GameObject("BG");
+        backgroundObject.transform.SetParent(barObject.transform, false);
+        backgroundObject.transform.localScale = new Vector3(width, height, 1f);
+        SpriteRenderer backgroundRenderer = backgroundObject.AddComponent<SpriteRenderer>();
+        backgroundRenderer.sprite = GetDefaultSprite();
+        backgroundRenderer.color = new Color(0.12f, 0.12f, 0.15f, 0.9f);
+        backgroundRenderer.sortingOrder = 22;
 
         // Health Fill
-        GameObject fillObj = new GameObject("Fill");
-        fillObj.transform.SetParent(barObj.transform, false);
-        fillObj.transform.localScale = new Vector3(width, height, 1f);
-        SpriteRenderer fillSr = fillObj.AddComponent<SpriteRenderer>();
-        fillSr.sprite = GetDefaultSprite();
-        fillSr.color = fillColor;
-        fillSr.sortingOrder = 23;
+        GameObject fillObject = new GameObject("Fill");
+        fillObject.transform.SetParent(barObject.transform, false);
+        fillObject.transform.localScale = new Vector3(width, height, 1f);
+        SpriteRenderer fillSpriteRenderer = fillObject.AddComponent<SpriteRenderer>();
+        fillSpriteRenderer.sprite = GetDefaultSprite();
+        fillSpriteRenderer.color = fillColor;
+        fillSpriteRenderer.sortingOrder = 23;
 
-        ArcaneHealthBar bar = barObj.AddComponent<ArcaneHealthBar>();
-        bar.fillTransform = fillObj.transform;
-        bar.fillRenderer = fillSr;
-        bar.initialWidth = width;
-        return bar;
+        ArcaneHealthBar healthBar = barObject.AddComponent<ArcaneHealthBar>();
+        healthBar.fillTransform = fillObject.transform;
+        healthBar.fillRenderer = fillSpriteRenderer;
+        healthBar.initialWidth = width;
+        return healthBar;
     }
 
     public void SetHealth(float current, float max)

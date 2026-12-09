@@ -22,52 +22,52 @@ public class ArcaneSpell : MonoBehaviour
 
         GameObject marker = CreateTargetMarker(target, radius);
 
-        GameObject ball = new GameObject("Fireball");
-        ball.transform.position = origin;
+        GameObject fireballObject = new GameObject("Fireball");
+        fireballObject.transform.position = origin;
 
-        SpriteRenderer sr = ball.AddComponent<SpriteRenderer>();
-        sr.sprite = GetFireballSprite();
-        sr.sortingOrder = 10;
+        SpriteRenderer spriteRenderer = fireballObject.AddComponent<SpriteRenderer>();
+        spriteRenderer.sprite = GetFireballSprite();
+        spriteRenderer.sortingOrder = 10;
 
-        ArcaneSpell spell = ball.AddComponent<ArcaneSpell>();
+        ArcaneSpell spell = fireballObject.AddComponent<ArcaneSpell>();
         spell.StartCoroutine(spell.FlyFireball(origin, target, radius, damage, isPlayer, marker));
     }
 
     // Prefer the caster's core tower; otherwise any living friendly tower; otherwise the map edge.
     private static Vector3 GetFireballOrigin(Vector3 target, bool isPlayer)
     {
-        ArcaneTower best = null;
+        ArcaneTower bestTower = null;
         float bestScore = float.MaxValue;
-        foreach (ArcaneTower t in Object.FindObjectsByType<ArcaneTower>())
+        foreach (ArcaneTower tower in Object.FindObjectsByType<ArcaneTower>())
         {
-            if (!t.IsAlive || t.isPlayer != isPlayer) continue;
-            float score = (t.isCore ? 0f : 100f) + Mathf.Abs(t.transform.position.x - target.x);
+            if (!tower.IsAlive || tower.isPlayer != isPlayer) continue;
+            float score = (tower.isCore ? 0f : 100f) + Mathf.Abs(tower.transform.position.x - target.x);
             if (score < bestScore)
             {
                 bestScore = score;
-                best = t;
+                bestTower = tower;
             }
         }
 
-        if (best != null)
+        if (bestTower != null)
         {
-            Vector3 p = best.transform.position;
-            return new Vector3(p.x, p.y, 0f);
+            Vector3 towerPos = bestTower.transform.position;
+            return new Vector3(towerPos.x, towerPos.y, 0f);
         }
         return new Vector3(target.x, isPlayer ? -5.5f : 5.5f, 0f);
     }
 
     private static GameObject CreateTargetMarker(Vector3 target, float radius)
     {
-        GameObject m = new GameObject("FireballMarker");
-        m.transform.position = target;
-        m.transform.localScale = new Vector3(radius * 2f, radius * 2f, 1f);
+        GameObject markerObject = new GameObject("FireballMarker");
+        markerObject.transform.position = target;
+        markerObject.transform.localScale = new Vector3(radius * 2f, radius * 2f, 1f);
 
-        SpriteRenderer sr = m.AddComponent<SpriteRenderer>();
-        sr.sprite = GetCircleSprite();
-        sr.color = new Color(1f, 0.2f, 0.1f, 0.2f);
-        sr.sortingOrder = 7;
-        return m;
+        SpriteRenderer spriteRenderer = markerObject.AddComponent<SpriteRenderer>();
+        spriteRenderer.sprite = GetCircleSprite();
+        spriteRenderer.color = new Color(1f, 0.2f, 0.1f, 0.2f);
+        spriteRenderer.sortingOrder = 7;
+        return markerObject;
     }
 
     private IEnumerator FlyFireball(Vector3 from, Vector3 to, float radius, float damage, bool isPlayer, GameObject marker)
@@ -125,13 +125,13 @@ public class ArcaneSpell : MonoBehaviour
     {
         // Damage is resolved at impact time, so units that walked out of the circle dodge it.
         List<IDamageable> targets = GetAllDamageables();
-        foreach (IDamageable d in targets)
+        foreach (IDamageable target in targets)
         {
-            if (d.IsAlive && d.IsPlayer != isPlayer)
+            if (target.IsAlive && target.IsPlayer != isPlayer)
             {
-                if (Vector2.Distance(center, d.Transform.position) <= radius)
+                if (Vector2.Distance(center, target.Transform.position) <= radius)
                 {
-                    d.TakeDamage(damage);
+                    target.TakeDamage(damage);
                 }
             }
         }
@@ -141,26 +141,26 @@ public class ArcaneSpell : MonoBehaviour
 
         for (int i = 0; i < 14; i++)
         {
-            float ang = Random.Range(0f, Mathf.PI * 2f);
-            Vector3 vel = new Vector3(Mathf.Cos(ang), Mathf.Sin(ang), 0f) * Random.Range(1.5f, Mathf.Max(2f, radius * 2.5f));
-            Color col = Random.value < 0.5f ? new Color(1f, 0.65f, 0.2f, 1f) : new Color(0.9f, 0.25f, 0.1f, 1f);
-            SpawnEmber(center, col, Random.Range(0.15f, 0.3f), Random.Range(0.35f, 0.6f), vel);
+            float angle = Random.Range(0f, Mathf.PI * 2f);
+            Vector3 velocity = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * Random.Range(1.5f, Mathf.Max(2f, radius * 2.5f));
+            Color emberColor = Random.value < 0.5f ? new Color(1f, 0.65f, 0.2f, 1f) : new Color(0.9f, 0.25f, 0.1f, 1f);
+            SpawnEmber(center, emberColor, Random.Range(0.15f, 0.3f), Random.Range(0.35f, 0.6f), velocity);
         }
     }
 
-    private static void SpawnEmber(Vector3 pos, Color color, float scale, float life, Vector3 velocity)
+    private static void SpawnEmber(Vector3 position, Color color, float scale, float life, Vector3 velocity)
     {
-        GameObject go = new GameObject("FireEmber");
-        go.transform.position = pos;
-        go.transform.localScale = new Vector3(scale, scale, 1f);
+        GameObject emberObject = new GameObject("FireEmber");
+        emberObject.transform.position = position;
+        emberObject.transform.localScale = new Vector3(scale, scale, 1f);
 
-        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = GetCircleSprite();
-        sr.color = color;
-        sr.sortingOrder = 9;
+        SpriteRenderer spriteRenderer = emberObject.AddComponent<SpriteRenderer>();
+        spriteRenderer.sprite = GetCircleSprite();
+        spriteRenderer.color = color;
+        spriteRenderer.sortingOrder = 9;
 
-        ArcaneSpell s = go.AddComponent<ArcaneSpell>();
-        s.StartCoroutine(s.AnimateEmber(life, velocity, scale));
+        ArcaneSpell emberSpell = emberObject.AddComponent<ArcaneSpell>();
+        emberSpell.StartCoroutine(emberSpell.AnimateEmber(life, velocity, scale));
     }
 
     private IEnumerator AnimateEmber(float life, Vector3 velocity, float startScale)
@@ -231,13 +231,13 @@ public class ArcaneSpell : MonoBehaviour
 
         // Heal friendly units only (not towers/buildings as per rules)
         List<IDamageable> targets = GetAllDamageables();
-        foreach (IDamageable d in targets)
+        foreach (IDamageable target in targets)
         {
-            if (d.IsAlive && d.IsPlayer == isPlayer && d.Category != TargetCategory.Building)
+            if (target.IsAlive && target.IsPlayer == isPlayer && target.Category != TargetCategory.Building)
             {
-                if (Vector2.Distance(center, d.Transform.position) <= radius)
+                if (Vector2.Distance(center, target.Transform.position) <= radius)
                 {
-                    d.Heal(healAmount);
+                    target.Heal(healAmount);
                 }
             }
         }
@@ -245,30 +245,30 @@ public class ArcaneSpell : MonoBehaviour
 
     private static List<IDamageable> GetAllDamageables()
     {
-        List<IDamageable> list = new List<IDamageable>();
-        foreach (ArcaneUnit u in Object.FindObjectsByType<ArcaneUnit>())
+        List<IDamageable> damageables = new List<IDamageable>();
+        foreach (ArcaneUnit unit in Object.FindObjectsByType<ArcaneUnit>())
         {
-            list.Add(u);
+            damageables.Add(unit);
         }
-        foreach (ArcaneTower t in Object.FindObjectsByType<ArcaneTower>())
+        foreach (ArcaneTower tower in Object.FindObjectsByType<ArcaneTower>())
         {
-            list.Add(t);
+            damageables.Add(tower);
         }
-        return list;
+        return damageables;
     }
 
     private static void CreateSpellVisual(Vector3 center, float radius, Color color, float duration)
     {
-        GameObject fx = new GameObject("SpellFX");
-        fx.transform.position = center;
-        fx.transform.localScale = Vector3.zero;
+        GameObject fxObject = new GameObject("SpellFX");
+        fxObject.transform.position = center;
+        fxObject.transform.localScale = Vector3.zero;
 
-        SpriteRenderer sr = fx.AddComponent<SpriteRenderer>();
-        sr.sprite = GetCircleSprite();
-        sr.color = color;
-        sr.sortingOrder = 9;
+        SpriteRenderer spriteRenderer = fxObject.AddComponent<SpriteRenderer>();
+        spriteRenderer.sprite = GetCircleSprite();
+        spriteRenderer.color = color;
+        spriteRenderer.sortingOrder = 9;
 
-        ArcaneSpell spell = fx.AddComponent<ArcaneSpell>();
+        ArcaneSpell spell = fxObject.AddComponent<ArcaneSpell>();
         spell.StartCoroutine(spell.AnimateFX(radius, duration));
     }
 

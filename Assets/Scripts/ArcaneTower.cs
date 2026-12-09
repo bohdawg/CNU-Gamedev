@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class ArcaneTower : MonoBehaviour, IDamageable
 {
@@ -9,7 +10,8 @@ public class ArcaneTower : MonoBehaviour, IDamageable
 
     [Header("Stats")]
     public float maxHp = 500f;
-    public float hp = 500f;
+    [FormerlySerializedAs("hp")]
+    public float currentHp = 500f;
     public float attackRange = 3.2f;
     public float damage = 35f;
     public float attackInterval = 1f;
@@ -27,14 +29,14 @@ public class ArcaneTower : MonoBehaviour, IDamageable
 
     public bool IsPlayer => isPlayer;
     public TargetCategory Category => TargetCategory.Building;
-    public bool IsAlive => hp > 0f;
-    public float CurrentHp => hp;
+    public bool IsAlive => currentHp > 0f;
+    public float CurrentHp => currentHp;
     public float MaxHp => maxHp;
     public Transform Transform => transform;
 
     private void Awake()
     {
-        hp = maxHp;
+        currentHp = maxHp;
         if (isCore && towerRadius <= 1.05f) towerRadius = 1.45f;
         if (isCore && healthBarOffsetY <= 1.25f) healthBarOffsetY = 1.55f;
         if (isCore && healthBarWidth <= 0.52f) healthBarWidth = 0.75f;
@@ -44,7 +46,7 @@ public class ArcaneTower : MonoBehaviour, IDamageable
     {
         Color barColor = isPlayer ? new Color(0.2f, 0.75f, 1f) : new Color(1f, 0.35f, 0.35f);
         healthBar = ArcaneHealthBar.Create(transform, healthBarOffsetY, healthBarWidth, 0.038f, barColor);
-        healthBar.SetHealth(hp, maxHp);
+        healthBar.SetHealth(currentHp, maxHp);
     }
 
     private void Update()
@@ -65,39 +67,39 @@ public class ArcaneTower : MonoBehaviour, IDamageable
 
     private IDamageable FindTarget()
     {
-        IDamageable best = null;
+        IDamageable nearestTarget = null;
         float bestDistance = attackRange;
 
         // Towers target enemy units (Ground or Air)
         foreach (ArcaneUnit unit in FindObjectsByType<ArcaneUnit>())
         {
             if (!unit.IsAlive || unit.IsPlayer == isPlayer) continue;
-            float dist = Vector2.Distance(transform.position, unit.transform.position);
-            if (dist <= bestDistance)
+            float distance = Vector2.Distance(transform.position, unit.transform.position);
+            if (distance <= bestDistance)
             {
-                bestDistance = dist;
-                best = unit;
+                bestDistance = distance;
+                nearestTarget = unit;
             }
         }
 
-        return best;
+        return nearestTarget;
     }
 
     private void AttackTarget(IDamageable target)
     {
         ArcaneAudio.PlayTowerShot(isCore);
-        Color color = isPlayer ? new Color(0.3f, 0.8f, 1f) : new Color(1f, 0.4f, 0.3f);
-        ArcaneProjectile.Spawn(transform.position, target, damage, 8f, color, isPlayer);
+        Color shotColor = isPlayer ? new Color(0.3f, 0.8f, 1f) : new Color(1f, 0.4f, 0.3f);
+        ArcaneProjectile.Spawn(transform.position, target, damage, 8f, shotColor, isPlayer);
     }
 
     public void TakeDamage(float amount)
     {
         if (!IsAlive) return;
 
-        hp = Mathf.Max(0f, hp - amount);
-        if (healthBar != null) healthBar.SetHealth(hp, maxHp);
+        currentHp = Mathf.Max(0f, currentHp - amount);
+        if (healthBar != null) healthBar.SetHealth(currentHp, maxHp);
 
-        if (hp <= 0f)
+        if (currentHp <= 0f)
         {
             ArcaneAudio.PlayTowerDestroy();
             gameObject.SetActive(false);
